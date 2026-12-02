@@ -261,6 +261,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             box-shadow: 0 0 12px rgba(139, 92, 246, 0.6);
         }
 
+        .btn-unlock {
+            background: linear-gradient(90deg, #991B1B, #DC2626);
+            border: 1px solid #DC2626;
+        }
+        .btn-unlock:hover {
+            background: linear-gradient(90deg, #B91C1C, #EF4444);
+            box-shadow: 0 0 12px rgba(220, 38, 38, 0.6);
+        }
+
         .btn-arithmetic {
             background: linear-gradient(90deg, #047857, #10B981);
             border: 1px solid #10B981;
@@ -840,13 +849,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
             <button class="btn-shortcut btn-save" onclick="saveWorkbook()">💾 ذخیره فایل (Save)... <span class="hotkey-badge">Ctrl+S</span></button>
             <button class="btn-shortcut btn-undo" onclick="sendCommand('لغو آخرین عملیات')">↩️ لغو آخرین تغییر (Undo)</button>
-            <button class="btn-shortcut btn-unique" onclick="promptPreventDuplicates()">🔒 قفل یکتایی ستون اکسل...</button>
             <button class="btn-shortcut btn-arithmetic" onclick="promptArithmetic('add')">🧮 ۴ عمل اصلی ستون‌ها...</button>
-            <button class="btn-shortcut btn-discount" onclick="promptDiscount()">🏷️ محاسبه تخفیف کالاها...</button>
-            <button class="btn-shortcut btn-date" onclick="promptInsertDate()">📅 درج تاریخ در شیت...</button>
-            <button class="btn-shortcut btn-analyze" onclick="sendCommand('تحلیل ساختار فایل و شیت')">📊 تحلیل هوشمند شیت</button>
-            <button class="btn-shortcut btn-sales" onclick="openSalesModal()">💰 محاسبه فروش (روزانه/ماهانه/سالانه/کل)... <span class="hotkey-badge">Ctrl+Shift+S</span></button>
-            <button class="btn-shortcut btn-profit" onclick="openProfitModal()">💵 محاسبه سود (روزانه/ماهانه/سالانه/کل)... <span class="hotkey-badge">Ctrl+P</span></button>
         </div>
 
         <!-- Chat Panel with Wallpaper Backdrop -->
@@ -1149,9 +1152,22 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         function promptPreventDuplicates() {
-            const col = prompt("ستون مورد نظر برای قفل یکتایی و جلوگیری از تکرار (مثلاً: 12 یا L):", "12");
+            const mode = confirm("مدیریت یکتاسازی ستون اکسل:\n\nبرای [اعمال قفل یکتایی] روی OK کلیک کنید.\nبرای [لغو قفل یکتایی] روی Cancel کلیک کنید.");
+            if (mode) {
+                const col = prompt("📌 ستون مورد نظر برای اعمال قفل یکتایی (مثلاً: L یا 12):", "L");
+                if (!col || !col.trim()) return;
+                sendCommand(`ستون ${col.trim()} نباید داده تکراری داشته باشه`);
+            } else {
+                const col = prompt("📌 ستون مورد نظر برای لغو و برداشتن قفل یکتایی (مثلاً: L یا 12):", "L");
+                if (!col || !col.trim()) return;
+                sendCommand(`قفل یکتایی ستون ${col.trim()} را بردار`);
+            }
+        }
+
+        function promptRemoveUniqueValidation() {
+            const col = prompt("📌 ستون مورد نظر برای لغو و برداشتن قفل یکتایی (مثلاً: L یا 12):", "L");
             if (!col || !col.trim()) return;
-            const cmd = `ستون ${col.trim()} نباید داده تکراری داشته باشه`;
+            const cmd = `قفل یکتایی ستون ${col.trim()} را بردار`;
             sendCommand(cmd);
         }
 
@@ -1287,12 +1303,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     {label: "📊 محاسبه میانگین داده‌ها", cmd: "میانگین ستون A"},
                     {label: "🔺 بیشترین و کمترین (MAX / MIN)", cmd: "بیشترین مقدار ستون A"},
                     {label: "🔢 شمارش اطلاعات و سلول‌های پر", cmd: "شمارش سلول‌های پر ستون A"},
-                    {label: "🔢 تبدیل متن به عدد (اصلاح داده‌ها)", cmd: "تبدیل متن به عدد در ستون A"}
+                    {label: "🔢 تبدیل متن به عدد (اصلاح داده‌ها)", cmd: "تبدیل متن به عدد در ستون A"},
+                    {label: "🧮 ۴ عمل اصلی ستون‌ها...", cmd: "۴ عمل اصلی"},
+                    {label: "📅 درج تاریخ در شیت...", cmd: "درج تاریخ در شیت"}
                 ]
             },
             "accounting": {
                 "title": "💼 ۲. قابلیت‌های حسابداری",
                 "commands": [
+                    {label: "💵 محاسبه سود (روزانه/ماهانه/سالانه/کل)...", cmd: "محاسبه سود"},
+                    {label: "💰 محاسبه فروش (روزانه/ماهانه/سالانه/کل)...", cmd: "محاسبه فروش"},
+                    {label: "🏷️ محاسبه تخفیف کالاها...", cmd: "محاسبه تخفیف"},
                     {label: "⚖️ مغایرت‌گیری دو ستون (Reconciliation)", cmd: "مغایرت‌گیری ستون A و B"},
                     {label: "📊 تهیه تراز آزمایشی چهار ستونه", cmd: "تهیه تراز آزمایشی"},
                     {label: "💳 محاسبه مانده حساب جاری (بدهکار/بستانکار)", cmd: "محاسبه مانده حساب"},
@@ -1305,6 +1326,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             "sales_inventory": {
                 "title": "🛒 ۳. قابلیت‌های فروش و انبارداری",
                 "commands": [
+                    {label: "🏷️ محاسبه تخفیف کالاها...", cmd: "محاسبه تخفیف"},
                     {label: "🧾 صدور و ثبت فاکتور رسمی فروش", cmd: "ثبت فاکتور فروش"},
                     {label: "🛒 صدور و ثبت فاکتور رسمی خرید", cmd: "ثبت فاکتور خرید"},
                     {label: "📦 کنترل موجودی و هشدار کمبود انبار", cmd: "موجودی انبار و هشدار کمبود موجودی"},
@@ -1317,6 +1339,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             "smart": {
                 "title": "🤖 ۴. قابلیت‌های هوشمند و کاربردی",
                 "commands": [
+                    {label: "🔒 مدیریت و قفل یکتاسازی ستون...", cmd: "قفل یکتایی ستون"},
+                    {label: "🔓 لغو و برداشتن قفل یکتایی ستون", cmd: "قفل یکتایی ستون A را بردار"},
+                    {label: "📊 تحلیل هوشمند شیت و داده‌ها", cmd: "تحلیل ساختار فایل و شیت"},
                     {label: "🩺 چکاپ عمیق سلامت و خطاهای فایل", cmd: "سلامت فایل و بررسی خطاهای اکسل"},
                     {label: "🧮 میانگین سطری بین ستون‌ها (B و C در D)", cmd: "از ستون B و C میانگین بگیر و نتیجه را در D بنویس"},
                     {label: "📊 گزارش‌ساز خودکار با نمودار گرافیکی", cmd: "رسم نمودار ستونی"},
@@ -1328,6 +1353,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             "management": {
                 "title": "⚙️ ۵. امکانات مدیریتی خود برنامه",
                 "commands": [
+                    {label: "🔒 قفل و مدیریت یکتایی ستون...", cmd: "قفل یکتایی ستون"},
+                    {label: "🔓 لغو و برداشتن قفل یکتایی ستون", cmd: "قفل یکتایی ستون A را بردار"},
+                    {label: "📅 درج تاریخ در شیت (شمسی/میلادی)...", cmd: "درج تاریخ در شیت"},
+                    {label: "📊 تحلیل هوشمند شیت و داده‌ها", cmd: "تحلیل ساختار فایل و شیت"},
                     {label: "💾 ذخیره تغییرات فایل اکسل (Ctrl+S)", cmd: "ذخیره فایل"},
                     {label: "💾 ذخیره نسخه پشتیبان (Backup)", cmd: "ذخیره نسخه پشتیبان"},
                     {label: "📄 تولید خروجی PDF استاندارد", cmd: "خروجی PDF از شیت"},
@@ -1351,6 +1380,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     opt.innerText = item.label;
                     actSelect.appendChild(opt);
                 });
+                setTimeout(() => {
+                    try {
+                        if (actSelect.showPicker) actSelect.showPicker();
+                        else actSelect.focus();
+                    } catch (e) {
+                        actSelect.focus();
+                    }
+                }, 100);
             } else {
                 actSelect.innerHTML = '<option value="">🎯 ۲. ابتدا حوزه را انتخاب کنید...</option>';
             }
@@ -1366,10 +1403,26 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         function runSelectedAction() {
             const actSelect = document.getElementById('actSelect');
             const cmd = actSelect.value || document.getElementById('commandInput').value.trim();
-            if (cmd) {
-                sendCommand(cmd);
-            } else {
+            if (!cmd) {
                 appendMessage('ai', '⚠️ لطفاً ابتدا یک عملیات را از منوی کشویی انتخاب کنید یا دستور خود را بنویسید.');
+                return;
+            }
+            if (cmd === 'قفل یکتایی ستون') {
+                promptPreventDuplicates();
+            } else if (cmd.includes('قفل یکتایی') && (cmd.includes('بردار') || cmd.includes('لغو') || cmd.includes('حذف'))) {
+                promptRemoveUniqueValidation();
+            } else if (cmd === 'محاسبه سود') {
+                openProfitModal();
+            } else if (cmd === 'محاسبه فروش') {
+                openSalesModal();
+            } else if (cmd.includes('تخفیف')) {
+                promptDiscount();
+            } else if (cmd.includes('۴ عمل') || cmd.includes('4 عمل')) {
+                promptArithmetic('add');
+            } else if (cmd === 'درج تاریخ در شیت') {
+                promptInsertDate();
+            } else {
+                sendCommand(cmd);
             }
         }
 
